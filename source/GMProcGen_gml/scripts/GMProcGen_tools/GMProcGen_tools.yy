@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMProcGen_tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMProcGen_tools",
+  "parent":{"name":"GMProcGen","path":"folders/GMProcGen.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

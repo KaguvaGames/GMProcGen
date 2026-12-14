@@ -1,0 +1,813 @@
+[gml_api]
+module GMProcGen;
+
+// GMProcGen: fast procedural generation for GameMaker. Noise (FastNoiseLite), wave function collapse, Delaunay and
+// Voronoi, Poisson-disk points, polygon booleans and offsets (Clipper2), triangulation, caves, mazes and dungeons.
+//
+// Windows, macOS, Linux, Android and iOS run native code; HTML5 runs the same C++ as WebAssembly. The same seed and
+// settings give the same result, byte for byte, on every platform.
+//
+// How data goes in and out
+//  - Bulk data lives in GameMaker buffers: (buffer, offset in bytes). Points are pairs of buffer_f32 (x, y), one after
+//    another. Grids are stored row by row: cell (x, y) is number y * width + x.
+//  - Functions that write return the bytes or items written (>= 0) or a negative ProcGenError. Output buffers must
+//    already be big enough: nothing is resized. Make them with procgen_buffer_create(size), so that buffer_copy,
+//    buffer_save and buffer_set_surface see the bytes the extension wrote.
+//  - Noise settings, wave function collapses, triangulations, shapes, dungeons... are handles (integers above 0).
+//    Every handle has a *_destroy function. procgen_handle_count() tells how many are open.
+//  - Functions that return a number return a negative ProcGenError when they fail; procgen_last_error() says why.
+//  - Seeds are whole numbers; only their lowest 32 bits count.
+//  - Directions: 0 right, 1 down, 2 left, 3 up. Angles and turns are clockwise on screen (y grows downwards).
+//  - Everything happens inside the call, on the game's own thread. Big jobs: spread them over frames (fill noise in
+//    strips, procgen_wfc_step).
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+enum ProcGenError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,     // not a live handle, or one of another kind
+    InvalidArgument = -2,   // a size, option or setting that makes no sense
+    BufferTooSmall = -3,    // the data does not fit in the buffer at that offset (the message says what is needed)
+    OutOfRange = -4,        // an index or coordinate outside the limits
+    NotFound = -5,          // nothing there: no such value, no such path
+    Contradiction = -6,     // wave function collapse: these constraints leave no solution
+    WrongState = -7,        // not now: constraints after the first step...
+    TooLarge = -8,          // more cells, patterns or points than the limits
+    OutOfMemory = -9,
+    Internal = -10
+}
+
+// What procgen_noise_fill2 / fill3 write for each cell
+[global, bind = typed_gml]
+enum ProcGenFormat : int32
+{
+    F32 = 0,        // buffer_f32, the noise as it is (usually -1..1)
+    F32Unit = 1,    // buffer_f32, 0..1
+    U8 = 2,         // buffer_u8, 0..255
+    U16 = 3,        // buffer_u16, 0..65535
+    Rgba8 = 4       // 4 x buffer_u8, an opaque grey pixel: ready for buffer_set_surface
+}
+
+[global, bind = typed_gml]
+enum ProcGenNoise : int32
+{
+    OpenSimplex2 = 0,   // the default: smooth, few visible directions
+    OpenSimplex2S = 1,  // smoother still, a bit slower
+    Cellular = 2,       // cells, cracks, scales (procgen_noise_set_cellular)
+    Perlin = 3,
+    ValueCubic = 4,
+    Value = 5
+}
+
+// Layers of noise added together
+[global, bind = typed_gml]
+enum ProcGenFractal : int32
+{
+    None = 0,
+    Fbm = 1,        // clouds, terrain
+    Ridged = 2,     // mountain ridges, rivers
+    PingPong = 3    // bands, marble
+}
+
+// 3D noise only: hides the grid when slices of it are shown
+[global, bind = typed_gml]
+enum ProcGenRotation : int32
+{
+    None = 0,
+    ImproveXYPlanes = 1,    // x, y on screen and z = time
+    ImproveXZPlanes = 2     // x, z on the ground and y up
+}
+
+[global, bind = typed_gml]
+enum ProcGenCellDistance : int32
+{
+    Euclidean = 0,
+    EuclideanSq = 1,    // the default
+    Manhattan = 2,
+    Hybrid = 3
+}
+
+// What cellular noise gives back
+[global, bind = typed_gml]
+enum ProcGenCellReturn : int32
+{
+    CellValue = 0,      // one random value per cell
+    Distance = 1,       // the default: distance to the nearest cell centre
+    Distance2 = 2,      // to the second nearest
+    Distance2Add = 3,
+    Distance2Sub = 4,   // cell borders
+    Distance2Mul = 5,
+    Distance2Div = 6
+}
+
+// Domain warp: the coordinates are bent before the noise is read
+[global, bind = typed_gml]
+enum ProcGenWarp : int32
+{
+    None = 0,
+    OpenSimplex2 = 1,
+    OpenSimplex2Reduced = 2,
+    BasicGrid = 3
+}
+
+[global, bind = typed_gml]
+enum ProcGenWarpFractal : int32
+{
+    None = 0,
+    Progressive = 1,
+    Independent = 2
+}
+
+[global, bind = typed_gml]
+enum ProcGenWfcStatus : int32
+{
+    Ready = 0,          // nothing decided yet: constraints can be added
+    Running = 1,
+    Done = 2,           // every cell is decided
+    Contradiction = 3   // gave up after too many dead ends: procgen_wfc_reset with another seed
+}
+
+// Which cell is decided next
+[global, bind = typed_gml]
+enum ProcGenWfcPick : int32
+{
+    Entropy = 0,        // the most certain one, counting how common each pattern is (the default)
+    FewestOptions = 1,  // the one with the fewest patterns left
+    Scanline = 2        // row by row
+}
+
+// Sides of the output, to be added together
+[global, bind = typed_gml]
+enum ProcGenSide : int32
+{
+    Up = 1,
+    Right = 2,
+    Down = 4,
+    Left = 8,
+    All = 15
+}
+
+[global, bind = typed_gml]
+enum ProcGenBoolean : int32
+{
+    Union = 0,
+    Intersection = 1,
+    Difference = 2,     // a without b
+    Xor = 3
+}
+
+// What counts as inside where paths overlap
+[global, bind = typed_gml]
+enum ProcGenFill : int32
+{
+    EvenOdd = 0,
+    NonZero = 1,
+    Positive = 2,
+    Negative = 3
+}
+
+[global, bind = typed_gml]
+enum ProcGenJoin : int32
+{
+    Square = 0,
+    Bevel = 1,
+    Round = 2,
+    Miter = 3
+}
+
+// procgen_shape_offset: what the paths are
+[global, bind = typed_gml]
+enum ProcGenEnd : int32
+{
+    Polygon = 0,    // filled outlines: they grow (delta > 0) or shrink (delta < 0)
+    Joined = 1,     // closed lines of width delta
+    Butt = 2,       // open lines of width delta, cut straight at the ends
+    Square = 3,     // ... with the ends half a width longer
+    Round = 4       // ... with round ends
+}
+
+// Values in the grids of caves, mazes and dungeons. 0 is always wall, anything else can be walked on
+[global, bind = typed_gml]
+enum ProcGenCell : int32
+{
+    Wall = 0,
+    Floor = 1,
+    Corridor = 2,
+    Door = 3
+}
+
+[global, bind = typed_gml]
+enum ProcGenDungeon : int32
+{
+    Scattered = 0,  // rooms thrown at random, kept where they fit
+    Partition = 1   // the map is cut in pieces with a room in each: fills the map evenly
+}
+
+[global, bind = typed_gml]
+enum ProcGenAutotile : int32
+{
+    Sides = 0,      // 0..15: up 1, right 2, down 4, left 8
+    Mask = 1,       // 0..255: 8 neighbours clockwise from up (1) to up-left (128); corners count only between two sides
+    Blob47 = 2      // 0..46: the 47 masks in rising order, for a blob tileset
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global]
+class `[[ProcGenPoint]]` prototype Object
+{
+    [field] property x : real { get; set; }
+    [field] property y : real { get; set; }
+    [field] property z : real { get; set; }
+}
+
+// Options of procgen_wfc_create_overlapping: every field is optional
+[global]
+class `[[ProcGenWfcOptions]]` prototype Object
+{
+    // Patterns are n x n cells of the sample (2..5). Bigger keeps more of its structure. Default 3
+    [field, type_hint = `int32?`]
+    property n : gmval { get; set; }
+    // 1: patterns as drawn. 2: also mirrored. 4: also turned by 90 degrees. 8: all of them (the default)
+    [field, type_hint = `int32?`]
+    property symmetry : gmval { get; set; }
+    // The sample repeats: patterns are read across its edges. Default true
+    [field, type_hint = `bool?`]
+    property wrap_sample : gmval { get; set; }
+    // The result repeats: its left side fits its right side, its top its bottom. Default false, or true with ground
+    [field, type_hint = `bool?`]
+    property wrap : gmval { get; set; }
+    // The bottom row of the sample is ground: it appears along the bottom of the result and nowhere else. Needs wrap_sample and wrap. Default false
+    [field, type_hint = `bool?`]
+    property ground : gmval { get; set; }
+}
+
+[global]
+class `[[ProcGenWfcInfo]]` prototype Object
+{
+    // ProcGenWfcStatus
+    [field] property status : int32 { get; set; }
+    [field] property width : int32 { get; set; }
+    [field] property height : int32 { get; set; }
+    // Different patterns (tiled: tile variants)
+    [field] property patterns : int32 { get; set; }
+    // Cells to decide, and how many are still undecided
+    [field] property cells : int32 { get; set; }
+    [field] property open_cells : int32 { get; set; }
+    // Choices made, and choices taken back at dead ends
+    [field] property steps : real { get; set; }
+    [field] property backtracks : real { get; set; }
+    // Which try this is: procgen_wfc_run starts again after a contradiction
+    [field] property attempt : int32 { get; set; }
+    [field] property wfc_seed : real { get; set; }
+}
+
+// A tile in one of its turned or mirrored forms
+[global]
+class `[[ProcGenTileVariant]]` prototype Object
+{
+    [field] property tile : int32 { get; set; }
+    // Quarter turns clockwise, after mirroring: draw with image_angle = -90 * rotation
+    [field] property rotation : int32 { get; set; }
+    // Mirrored left to right: draw with image_xscale = -1
+    [field] property mirrored : bool { get; set; }
+    [field] property weight : real { get; set; }
+    // Edge labels, clockwise
+    [field] property edge_up : string { get; set; }
+    [field] property edge_right : string { get; set; }
+    [field] property edge_down : string { get; set; }
+    [field] property edge_left : string { get; set; }
+}
+
+[global]
+class `[[ProcGenDelaunayInfo]]` prototype Object
+{
+    [field] property points : int32 { get; set; }
+    [field] property triangles : int32 { get; set; }
+    [field] property edges : int32 { get; set; }
+    // Points around the outside
+    [field] property hull : int32 { get; set; }
+}
+
+[global]
+class `[[ProcGenBounds]]` prototype Object
+{
+    // true when there is nothing
+    [field] property empty : bool { get; set; }
+    [field] property x1 : real { get; set; }
+    [field] property y1 : real { get; set; }
+    [field] property x2 : real { get; set; }
+    [field] property y2 : real { get; set; }
+}
+
+// Options of procgen_cave: every field is optional
+[global]
+class `[[ProcGenCaveOptions]]` prototype Object
+{
+    // Share of walls at the start, 0..1: lower = more open. Default 0.45
+    [field, type_hint = `real?`]
+    property fill : gmval { get; set; }
+    // Smoothing passes. Default 5
+    [field, type_hint = `int32?`]
+    property iterations : gmval { get; set; }
+    // Caves with fewer cells are filled in. Default 16
+    [field, type_hint = `int32?`]
+    property min_floor : gmval { get; set; }
+    // Pillars with fewer cells are removed. Default 8
+    [field, type_hint = `int32?`]
+    property min_wall : gmval { get; set; }
+    // Dig tunnels until every cave can be reached. Default true
+    [field, type_hint = `bool?`]
+    property connect : gmval { get; set; }
+    // Width of those tunnels. Default 2
+    [field, type_hint = `int32?`]
+    property tunnel : gmval { get; set; }
+    // Solid cells along the sides. Default 1
+    [field, type_hint = `int32?`]
+    property border : gmval { get; set; }
+}
+
+// Options of procgen_dungeon_create: every field is optional
+[global]
+class `[[ProcGenDungeonOptions]]` prototype Object
+{
+    // ProcGenDungeon. Default Scattered
+    [field, type_hint = `int32?`]
+    property layout : gmval { get; set; }
+    // Scattered: how many rooms to try for. Partition: at most this many. Default 12
+    [field, type_hint = `int32?`]
+    property rooms : gmval { get; set; }
+    // Sides of the rooms. Default 5 and 11
+    [field, type_hint = `int32?`]
+    property min_size : gmval { get; set; }
+    [field, type_hint = `int32?`]
+    property max_size : gmval { get; set; }
+    // Walls between rooms. Default 2
+    [field, type_hint = `int32?`]
+    property spacing : gmval { get; set; }
+    // Chance of each corridor that is not needed to reach every room (makes loops), 0..1. Default 0.2
+    [field, type_hint = `real?`]
+    property extra_links : gmval { get; set; }
+    // Width of the corridors. Default 1
+    [field, type_hint = `int32?`]
+    property corridor : gmval { get; set; }
+    // Doors where corridors enter rooms (corridors of one cell only). Default true
+    [field, type_hint = `bool?`]
+    property doors : gmval { get; set; }
+}
+
+[global]
+class `[[ProcGenDungeonInfo]]` prototype Object
+{
+    [field] property width : int32 { get; set; }
+    [field] property height : int32 { get; set; }
+    [field] property rooms : int32 { get; set; }
+    // Corridors between two rooms
+    [field] property links : int32 { get; set; }
+    // The two rooms furthest apart: good places for the player and the boss
+    [field] property start_room : int32 { get; set; }
+    [field] property end_room : int32 { get; set; }
+}
+
+[global]
+class `[[ProcGenRoom]]` prototype Object
+{
+    // Cells
+    [field] property x : int32 { get; set; }
+    [field] property y : int32 { get; set; }
+    [field] property width : int32 { get; set; }
+    [field] property height : int32 { get; set; }
+    // Rooms to cross from the start room
+    [field] property depth : int32 { get; set; }
+    // Corridors that end here (1: a dead end, a good place for treasure)
+    [field] property links : int32 { get; set; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMProcGen 1.0.0 (FastNoiseLite 1.1.1, Clipper2 2.0.1, earcut 3.2.4)"
+[global, bind = typed_gml]
+function procgen_get_version() : string;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function procgen_last_error() : string;
+
+// ProcGenError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function procgen_last_error_code() : int32;
+
+// How many handles are open
+[global, bind = typed_gml]
+function procgen_handle_count() : int32;
+
+// true while `handle` is live
+[global, bind = typed_gml]
+function procgen_is_valid(handle : int32) : bool;
+
+// Destroys every handle. Runs by itself at game end.
+[global, finish_fn, bind = typed_gml]
+function procgen_destroy_all() : unit;
+
+// CRC-32 of `size` bytes: compare two results, check that a level came out the same on another machine
+[global, bind = typed_gml]
+function procgen_checksum([type_hint=buffer] data : gmval, offset : int32, size : int32) : real;
+
+// A seed from a text ("my world"): the same text always gives the same seed
+[global, bind = typed_gml]
+function procgen_seed_from_string(text : string) : int32;
+
+// 0 <= result < 1 from a seed and whole coordinates: the same place always gives the same number, in any order
+[global, bind = typed_gml]
+function procgen_hash(seed : real, x : real, y : real, z : real) : real;
+
+// Bytes per cell of a ProcGenFormat
+[global, bind = typed_gml]
+function procgen_format_size(format : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Random numbers that are the same on every platform (GameMaker's own random() differs between targets)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// A random generator. Generators with the same seed and another `stream` give unrelated numbers. Returns a handle
+[global, bind = typed_gml]
+function procgen_rng_create(seed : real, stream : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_rng_destroy(rng : int32) : int32;
+
+// 0 <= result < 1
+[global, bind = typed_gml]
+function procgen_rng_real(rng : int32) : real;
+
+// low <= result < high
+[global, bind = typed_gml]
+function procgen_rng_range(rng : int32, low : real, high : real) : real;
+
+// A whole number, low <= result <= high
+[global, bind = typed_gml]
+function procgen_rng_irange(rng : int32, low : real, high : real) : real;
+
+// The generator's state as a text, for saved games
+[global, bind = typed_gml]
+function procgen_rng_get_state(rng : int32) : string;
+
+[global, bind = typed_gml]
+function procgen_rng_set_state(rng : int32, state : string) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Noise (FastNoiseLite)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Noise settings: OpenSimplex2, frequency 0.01, one layer. Returns a handle
+[global, bind = typed_gml]
+function procgen_noise_create(seed : real) : int32;
+
+[global, bind = typed_gml]
+function procgen_noise_destroy(noise : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_noise_set_seed(noise : int32, seed : real) : int32;
+
+[global, bind = typed_gml]
+function procgen_noise_set_type(noise : int32, [type_hint=`ProcGenNoise`] type : int32) : int32;
+
+// How fast the noise changes: 0.01 makes features about 100 units wide
+[global, bind = typed_gml]
+function procgen_noise_set_frequency(noise : int32, frequency : real) : int32;
+
+// 3D noise and 3D warp only
+[global, bind = typed_gml]
+function procgen_noise_set_rotation(noise : int32, [type_hint=`ProcGenRotation`] rotation : int32) : int32;
+
+// octaves: layers (1..32). Each next one has `lacunarity` times the frequency (usually 2) and `gain` times the
+// strength (usually 0.5). weighted_strength 0..1: less detail in the valleys. ping_pong: strength of PingPong (usually 2)
+[global, bind = typed_gml]
+function procgen_noise_set_fractal(noise : int32, [type_hint=`ProcGenFractal`] type : int32, octaves : int32, lacunarity : real, gain : real, weighted_strength : real, ping_pong : real) : int32;
+
+// Cellular noise: how distances are measured, what comes back, and how irregular the cells are (jitter 0..1)
+[global, bind = typed_gml]
+function procgen_noise_set_cellular(noise : int32, [type_hint=`ProcGenCellDistance`] distance : int32, [type_hint=`ProcGenCellReturn`] result : int32, jitter : real) : int32;
+
+// Domain warp: bends the coordinates by up to about `amplitude` units before every read, at its own frequency
+[global, bind = typed_gml]
+function procgen_noise_set_warp(noise : int32, [type_hint=`ProcGenWarp`] type : int32, amplitude : real, frequency : real) : int32;
+
+[global, bind = typed_gml]
+function procgen_noise_set_warp_fractal(noise : int32, [type_hint=`ProcGenWarpFractal`] type : int32, octaves : int32, lacunarity : real, gain : real) : int32;
+
+// The noise at one place, usually -1..1
+[global, bind = typed_gml]
+function procgen_noise_get2(noise : int32, x : real, y : real) : real;
+
+[global, bind = typed_gml]
+function procgen_noise_get3(noise : int32, x : real, y : real, z : real) : real;
+
+// Where the domain warp moves a point to
+[global, bind = typed_gml, type_hint = `ProcGenPoint`]
+function procgen_noise_warp2(noise : int32, x : real, y : real) : gmval;
+
+[global, bind = typed_gml, type_hint = `ProcGenPoint`]
+function procgen_noise_warp3(noise : int32, x : real, y : real, z : real) : gmval;
+
+// Fills width * height cells: cell (i, j) holds the noise at (x + i * step_x, y + j * step_y). A million cells per
+// call is fine. Neighbouring chunks fit together exactly. Returns the bytes written.
+[global, bind = typed_gml]
+function procgen_noise_fill2(noise : int32, [type_hint=buffer] out : gmval, offset : int32, [type_hint=`ProcGenFormat`] format : int32, x : real, y : real, step_x : real, step_y : real, width : int32, height : int32) : int32;
+
+// The same in 3D: `depth` slices of width * height cells. One slice with z = time makes moving clouds.
+[global, bind = typed_gml]
+function procgen_noise_fill3(noise : int32, [type_hint=buffer] out : gmval, offset : int32, [type_hint=`ProcGenFormat`] format : int32, x : real, y : real, z : real, step_x : real, step_y : real, step_z : real, width : int32, height : int32, depth : int32) : int32;
+
+// Turns `count` buffer_f32 values into RGBA pixels. stops: for each colour, where it starts (buffer_f32) and the
+// colour (4 x buffer_u8: red, green, blue, alpha), in rising order; see procgen_ramp_create. smooth: blend between
+// the colours instead of hard steps. Returns the bytes written.
+[global, bind = typed_gml]
+function procgen_colour_ramp([type_hint=buffer] values : gmval, values_offset : int32, count : int32, [type_hint=buffer] stops : gmval, stops_offset : int32, stop_count : int32, smooth : bool, [type_hint=buffer] out : gmval, out_offset : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Wave function collapse
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Learns from a small example (sample_width * sample_height buffer_u32: colours or tile numbers) and makes a
+// width * height result that looks like it everywhere. options may be undefined. Returns a handle
+[global, bind = typed_gml]
+function procgen_wfc_create_overlapping([type_hint=buffer] sample : gmval, sample_offset : int32, sample_width : int32, sample_height : int32, width : int32, height : int32, seed : real, [type_hint=`ProcGenWfcOptions?`] options : gmval) : int32;
+
+// A set of tiles for procgen_wfc_create_tiled. Returns a handle
+[global, bind = typed_gml]
+function procgen_tileset_create() : int32;
+
+[global, bind = typed_gml]
+function procgen_tileset_destroy(tileset : int32) : int32;
+
+// Adds a tile. Two tiles fit side by side when the labels of the touching edges match. Labels are read clockwise
+// around the tile, so "ab" touches "ba"; a one-letter label fits itself. weight: how common. rotations: 1, 2 or 4
+// different turns. mirror: also its mirror image. Returns the tile's number (0, 1, 2...).
+[global, bind = typed_gml]
+function procgen_tileset_add(tileset : int32, up : string, right : string, down : string, left : string, weight : real, rotations : int32, mirror : bool) : int32;
+
+// The variant `b` may / may not stand next to the variant `a` in `direction` (0 right, 1 down, 2 left, 3 up), whatever
+// their labels say
+[global, bind = typed_gml]
+function procgen_tileset_allow(tileset : int32, a : int32, b : int32, direction : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_tileset_forbid(tileset : int32, a : int32, b : int32, direction : int32) : int32;
+
+// The tiles a and b never touch, however they are turned
+[global, bind = typed_gml]
+function procgen_tileset_forbid_tiles(tileset : int32, a : int32, b : int32) : int32;
+
+// Tiles in all their turned and mirrored forms: the numbers in the result of a tiled collapse
+[global, bind = typed_gml]
+function procgen_tileset_variant_count(tileset : int32) : int32;
+
+[global, bind = typed_gml, type_hint = `ProcGenTileVariant`]
+function procgen_tileset_variant(tileset : int32, variant : int32) : gmval;
+
+// Number of the unturned form of a tile (its other forms follow)
+[global, bind = typed_gml]
+function procgen_tileset_first_variant(tileset : int32, tile : int32) : int32;
+
+// A width * height map of tiles. wrap: opposite sides fit together. The tileset can be destroyed afterwards. Returns a handle
+[global, bind = typed_gml]
+function procgen_wfc_create_tiled(tileset : int32, width : int32, height : int32, wrap : bool, seed : real) : int32;
+
+[global, bind = typed_gml]
+function procgen_wfc_destroy(wfc : int32) : int32;
+
+// Constraints, before the first step. They stay after procgen_wfc_reset. One that leaves no solution is refused with
+// Contradiction and changes nothing.
+// The cell holds `value` (a colour of the sample; tiled: a variant)
+[global, bind = typed_gml]
+function procgen_wfc_set_cell(wfc : int32, x : int32, y : int32, value : real) : int32;
+
+// The cell never holds `value`
+[global, bind = typed_gml]
+function procgen_wfc_ban_cell(wfc : int32, x : int32, y : int32, value : real) : int32;
+
+// Tiled: the cell holds the tile, turned in any way
+[global, bind = typed_gml]
+function procgen_wfc_set_tile(wfc : int32, x : int32, y : int32, tile : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_wfc_ban_tile(wfc : int32, x : int32, y : int32, tile : int32) : int32;
+
+// Tiled: edges that point out of the map on these sides (ProcGenSide, added together) have this label: closed borders
+[global, bind = typed_gml]
+function procgen_wfc_set_border(wfc : int32, sides : int32, label : string) : int32;
+
+[global, bind = typed_gml]
+function procgen_wfc_set_pick(wfc : int32, [type_hint=`ProcGenWfcPick`] pick : int32) : int32;
+
+// How many dead ends one try may take back before it counts as a contradiction. Default 1000
+[global, bind = typed_gml]
+function procgen_wfc_set_backtracks(wfc : int32, count : int32) : int32;
+
+// Makes up to `count` choices, for showing it work or spreading it over frames. Returns the ProcGenWfcStatus
+[global, bind = typed_gml]
+function procgen_wfc_step(wfc : int32, count : int32) : int32;
+
+// Runs to the end, starting again up to `attempts` times after a contradiction. Returns the ProcGenWfcStatus
+[global, bind = typed_gml]
+function procgen_wfc_run(wfc : int32, attempts : int32) : int32;
+
+// Back to the constraints, with another seed
+[global, bind = typed_gml]
+function procgen_wfc_reset(wfc : int32, seed : real) : int32;
+
+[global, bind = typed_gml, type_hint = `ProcGenWfcInfo`]
+function procgen_wfc_info(wfc : int32) : gmval;
+
+// width * height buffer_u32: the value of every decided cell (tiled: the variant), 0xffffffff where still open
+[global, bind = typed_gml]
+function procgen_wfc_read(wfc : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// width * height buffer_u32: how many patterns each cell can still hold
+[global, bind = typed_gml]
+function procgen_wfc_read_options(wfc : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// Samples of colours: width * height buffer_u32, the average colour of everything each cell can still become
+[global, bind = typed_gml]
+function procgen_wfc_read_blend(wfc : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Points, Delaunay, Voronoi
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Random points that are never closer than `radius` (Poisson-disk): trees, enemies, stars. attempts: tries around each
+// point (30 is usual). wrap: they also keep their distance across opposite sides, so the area can repeat. Returns how
+// many points were written, or BufferTooSmall (procgen_poisson_capacity * 8 bytes is always enough).
+[global, bind = typed_gml]
+function procgen_poisson([type_hint=buffer] out : gmval, offset : int32, x : real, y : real, width : real, height : real, radius : real, seed : real, attempts : int32, wrap : bool) : int32;
+
+// The distance changes with the place: radius_min where the noise is lowest, radius_max where it is highest
+[global, bind = typed_gml]
+function procgen_poisson_noise([type_hint=buffer] out : gmval, offset : int32, x : real, y : real, width : real, height : real, radius_min : real, radius_max : real, noise : int32, seed : real, attempts : int32) : int32;
+
+// The most points that can ever fit
+[global, bind = typed_gml]
+function procgen_poisson_capacity(width : real, height : real, radius : real) : int32;
+
+// Spreads points more evenly inside a rectangle (moves each to the middle of its Voronoi cell, `iterations` times)
+[global, bind = typed_gml]
+function procgen_points_relax([type_hint=buffer] points : gmval, offset : int32, count : int32, x : real, y : real, width : real, height : real, iterations : int32) : int32;
+
+// Delaunay triangulation of `count` points. Returns a handle
+[global, bind = typed_gml]
+function procgen_delaunay_create([type_hint=buffer] points : gmval, offset : int32, count : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_delaunay_destroy(delaunay : int32) : int32;
+
+[global, bind = typed_gml, type_hint = `ProcGenDelaunayInfo`]
+function procgen_delaunay_info(delaunay : int32) : gmval;
+
+// 3 x buffer_u32 (point numbers) per triangle, all turning clockwise on screen. Returns the number of triangles
+[global, bind = typed_gml]
+function procgen_delaunay_read_triangles(delaunay : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// 2 x buffer_u32 (point numbers) per edge, each edge once. Returns the number of edges
+[global, bind = typed_gml]
+function procgen_delaunay_read_edges(delaunay : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// buffer_u32 point numbers around the outside, clockwise. Returns how many
+[global, bind = typed_gml]
+function procgen_delaunay_read_hull(delaunay : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// buffer_u32 numbers of the points joined to `point`. Returns how many
+[global, bind = typed_gml]
+function procgen_delaunay_read_neighbours(delaunay : int32, point : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// Number of the point closest to (x, y): which Voronoi cell a place belongs to. NotFound without points
+[global, bind = typed_gml]
+function procgen_delaunay_nearest(delaunay : int32, x : real, y : real) : int32;
+
+// The Voronoi cells cut to a rectangle, as a new shape: path i is the cell of point i (empty for a repeated point or a
+// cell outside). Returns a shape handle
+[global, bind = typed_gml]
+function procgen_delaunay_voronoi(delaunay : int32, x : real, y : real, width : real, height : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Shapes: polygons with holes (Clipper2, earcut). Coordinates are kept to 1/4096 of a unit, up to a billion.
+// ---------------------------------------------------------------------------------------------------------------------
+
+// An empty shape. Returns a handle
+[global, bind = typed_gml]
+function procgen_shape_create() : int32;
+
+[global, bind = typed_gml]
+function procgen_shape_destroy(shape : int32) : int32;
+
+// Adds a path of `count` points. Paths close themselves; a path inside another one is a hole. Returns the path's number
+[global, bind = typed_gml]
+function procgen_shape_add_path(shape : int32, [type_hint=buffer] points : gmval, offset : int32, count : int32) : int32;
+
+[global, bind = typed_gml]
+function procgen_shape_clear(shape : int32) : int32;
+
+// Combines two shapes into a new one. b = 0: a alone, which cleans up overlaps and self-crossings. Returns a handle
+[global, bind = typed_gml]
+function procgen_shape_boolean(a : int32, b : int32, [type_hint=`ProcGenBoolean`] operation : int32, [type_hint=`ProcGenFill`] fill : int32) : int32;
+
+// A new shape grown by delta (shrunk when negative), or the outline of thick lines (`end` other than Polygon: delta is
+// the whole width). miter_limit: how far sharp Miter corners may reach, in deltas (2 is usual). arc_tolerance: how far
+// round corners may be off, in units (0 = automatic). Returns a handle
+[global, bind = typed_gml]
+function procgen_shape_offset(shape : int32, delta : real, [type_hint=`ProcGenJoin`] join : int32, [type_hint=`ProcGenEnd`] end : int32, miter_limit : real, arc_tolerance : real) : int32;
+
+// A new shape without the points that are closer than epsilon to the line between their neighbours. Returns a handle
+[global, bind = typed_gml]
+function procgen_shape_simplify(shape : int32, epsilon : real) : int32;
+
+// The outlines of the cells that hold `value` in a grid of buffer_u8, each cell `cell_size` units wide: collision and
+// light shapes for caves and tile maps. Returns a handle
+[global, bind = typed_gml]
+function procgen_shape_from_grid([type_hint=buffer] grid : gmval, offset : int32, width : int32, height : int32, value : int32, cell_size : real) : int32;
+
+[global, bind = typed_gml]
+function procgen_shape_path_count(shape : int32) : int32;
+
+// Points in a path
+[global, bind = typed_gml]
+function procgen_shape_path_size(shape : int32, path : int32) : int32;
+
+// Writes a path's points. Returns how many
+[global, bind = typed_gml]
+function procgen_shape_read_path(shape : int32, path : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// Area of one path: above 0 for outlines, below 0 for holes (in shapes made by boolean, offset and from_grid)
+[global, bind = typed_gml]
+function procgen_shape_path_area(shape : int32, path : int32) : real;
+
+// Area of the whole shape, holes left out (for shapes without overlaps: see procgen_shape_boolean)
+[global, bind = typed_gml]
+function procgen_shape_area(shape : int32) : real;
+
+[global, bind = typed_gml, type_hint = `ProcGenBounds`]
+function procgen_shape_bounds(shape : int32) : gmval;
+
+// true when (x, y) is inside the shape or on its edge
+[global, bind = typed_gml]
+function procgen_shape_contains(shape : int32, x : real, y : real) : bool;
+
+// How many triangles fill the shape. refine: fewer long thin ones, a bit slower
+[global, bind = typed_gml]
+function procgen_shape_triangle_count(shape : int32, refine : bool) : int32;
+
+// Writes 3 points (6 x buffer_f32) per triangle. Returns the number of triangles. See also procgen_shape_vertex_buffer
+[global, bind = typed_gml]
+function procgen_shape_read_triangles(shape : int32, refine : bool, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Caves, mazes, dungeons: grids of buffer_u8 holding ProcGenCell values
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Natural caves (cellular automata), all connected. options may be undefined. Returns the number of floor cells
+[global, bind = typed_gml]
+function procgen_cave([type_hint=buffer] out : gmval, offset : int32, width : int32, height : int32, seed : real, [type_hint=`ProcGenCaveOptions?`] options : gmval) : int32;
+
+// A maze of one-cell corridors; odd sizes fit exactly. braid: share of the dead ends opened into loops, 0..1 (0: one
+// way between any two places). Returns the number of floor cells
+[global, bind = typed_gml]
+function procgen_maze([type_hint=buffer] out : gmval, offset : int32, width : int32, height : int32, seed : real, braid : real) : int32;
+
+// Rooms and corridors, all connected. options may be undefined. Returns a handle
+[global, bind = typed_gml]
+function procgen_dungeon_create(width : int32, height : int32, seed : real, [type_hint=`ProcGenDungeonOptions?`] options : gmval) : int32;
+
+[global, bind = typed_gml]
+function procgen_dungeon_destroy(dungeon : int32) : int32;
+
+[global, bind = typed_gml, type_hint = `ProcGenDungeonInfo`]
+function procgen_dungeon_info(dungeon : int32) : gmval;
+
+[global, bind = typed_gml, type_hint = `ProcGenRoom`]
+function procgen_dungeon_room(dungeon : int32, room : int32) : gmval;
+
+// 2 x buffer_s32 (room numbers) per corridor. Returns the number of corridors
+[global, bind = typed_gml]
+function procgen_dungeon_read_links(dungeon : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// width * height buffer_u8 (ProcGenCell). Returns the bytes written
+[global, bind = typed_gml]
+function procgen_dungeon_read(dungeon : int32, [type_hint=buffer] out : gmval, offset : int32) : int32;
+
+// Steps from (x, y) to every cell that is not 0, as width * height buffer_s32 (-1: no way there). Good for enemies that
+// walk to the player, difficulty by distance, or finding the exit. Returns the largest distance
+[global, bind = typed_gml]
+function procgen_grid_distances([type_hint=buffer] grid : gmval, offset : int32, width : int32, height : int32, x : int32, y : int32, diagonal : bool, [type_hint=buffer] out : gmval, out_offset : int32) : int32;
+
+// For every cell that holds `value`, which of its neighbours also do: the number of the tile to draw, as width * height
+// buffer_u8 (other cells: 255, or 0 with Mask). outside: what lies beyond the grid counts as `value`. Returns the bytes written
+[global, bind = typed_gml]
+function procgen_grid_autotile([type_hint=buffer] grid : gmval, offset : int32, width : int32, height : int32, value : int32, [type_hint=`ProcGenAutotile`] mode : int32, outside : bool, [type_hint=buffer] out : gmval, out_offset : int32) : int32;

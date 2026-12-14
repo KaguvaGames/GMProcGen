@@ -1,0 +1,11 @@
+{
+  "timeout": 280000,
+  "steps": [
+    {"until": "GMPG: checks", "timeout": 120000},
+    {"until": "page rm_pg_noise", "timeout": 30000}, {"wait": 400}, {"shot": "wfc"},
+    {"until": "page rm_pg_points", "timeout": 60000}, {"wait": 400}, {"shot": "shapes"},
+    {"until": "RESULT=", "timeout": 120000},
+    {"shot": "end"},
+    {"eval": "JSON.stringify({ready: GMProcGen_state.isReady(), problem: GMProcGen_state.problem(), memory: GMProcGen_state.memory()})"}
+  ]
+}

@@ -1,0 +1,749 @@
+c0782450 maths
+57271f6b rng
+5a182dd8 noise2 type 0 fractal 0
+e16c3cba noise3 type 0 fractal 0
+dbf95de5 noise2 type 0 fractal 1
+539ae64d noise3 type 0 fractal 1
+872ca36d noise2 type 0 fractal 2
+e687d9e1 noise3 type 0 fractal 2
+de11823a noise2 type 0 fractal 3
+beb8f818 noise3 type 0 fractal 3
+0b9bfc6b noise2 type 1 fractal 0
+46b12758 noise3 type 1 fractal 0
+93c5a2c3 noise2 type 1 fractal 1
+01830d80 noise3 type 1 fractal 1
+65d05578 noise2 type 1 fractal 2
+4575f929 noise3 type 1 fractal 2
+f3b2fceb noise2 type 1 fractal 3
+dc9e3071 noise3 type 1 fractal 3
+80e45dd0 noise2 type 2 fractal 0
+a722fd3f noise3 type 2 fractal 0
+31471cba noise2 type 2 fractal 1
+74ec767f noise3 type 2 fractal 1
+7d1b8fca noise2 type 2 fractal 2
+eb0f4133 noise3 type 2 fractal 2
+66d2174e noise2 type 2 fractal 3
+63f1239b noise3 type 2 fractal 3
+e2336d6a noise2 type 3 fractal 0
+85536192 noise3 type 3 fractal 0
+367900de noise2 type 3 fractal 1
+3970adcd noise3 type 3 fractal 1
+75d34e70 noise2 type 3 fractal 2
+8c0f27d4 noise3 type 3 fractal 2
+eae5669e noise2 type 3 fractal 3
+eece918c noise3 type 3 fractal 3
+76562479 noise2 type 4 fractal 0
+6b042bd2 noise3 type 4 fractal 0
+0220ee81 noise2 type 4 fractal 1
+69a2398e noise3 type 4 fractal 1
+e2156350 noise2 type 4 fractal 2
+19741624 noise3 type 4 fractal 2
+56c55cf7 noise2 type 4 fractal 3
+1499ae10 noise3 type 4 fractal 3
+41bc0c76 noise2 type 5 fractal 0
+a64c8a55 noise3 type 5 fractal 0
+d827222d noise2 type 5 fractal 1
+f5341386 noise3 type 5 fractal 1
+22299bda noise2 type 5 fractal 2
+c046c5f5 noise3 type 5 fractal 2
+bb3e403b noise2 type 5 fractal 3
+60cd659c noise3 type 5 fractal 3
+e75dcd5c cellular 0 0
+84eaf6c9 cellular 0 1
+57192680 cellular 0 2
+1a8516d0 cellular 0 3
+facb6be3 cellular 0 4
+b08bb92c cellular 0 5
+15c0c7f5 cellular 0 6
+e75dcd5c cellular 1 0
+1de314e4 cellular 1 1
+31635a8c cellular 1 2
+25cf4535 cellular 1 3
+6dcbab5f cellular 1 4
+fe839a2f cellular 1 5
+81ab000e cellular 1 6
+6ef6eca4 cellular 2 0
+8fb2d651 cellular 2 1
+8f557c2e cellular 2 2
+c26cf07f cellular 2 3
+07446664 cellular 2 4
+5b7605ae cellular 2 5
+73a46b66 cellular 2 6
+a201594f cellular 3 0
+e38d30b2 cellular 3 1
+73318056 cellular 3 2
+96c8180e cellular 3 3
+fa545bda cellular 3 4
+8804822d cellular 3 5
+33c17c46 cellular 3 6
+6a2af42f warp2 1 0 0
+dbcc1580 warp3 1 0 0
+6a2af42f warp2 1 0 1
+3a24a18c warp3 1 0 1
+6a2af42f warp2 1 0 2
+836a0ffe warp3 1 0 2
+3cdfb698 warp2 1 1 0
+f572878b warp3 1 1 0
+3cdfb698 warp2 1 1 1
+ca38adab warp3 1 1 1
+3cdfb698 warp2 1 1 2
+d4cf4e5d warp3 1 1 2
+468f517a warp2 1 2 0
+a1f6437e warp3 1 2 0
+468f517a warp2 1 2 1
+c578ec3a warp3 1 2 1
+468f517a warp2 1 2 2
+d03dd2d4 warp3 1 2 2
+d1cc64a0 warp2 2 0 0
+6df70f5c warp3 2 0 0
+d1cc64a0 warp2 2 0 1
+03000df8 warp3 2 0 1
+d1cc64a0 warp2 2 0 2
+85e40b1c warp3 2 0 2
+ac895741 warp2 2 1 0
+f5b78119 warp3 2 1 0
+ac895741 warp2 2 1 1
+cb9ce1bc warp3 2 1 1
+ac895741 warp2 2 1 2
+08c2c521 warp3 2 1 2
+30ed0baf warp2 2 2 0
+4ed1ff1d warp3 2 2 0
+30ed0baf warp2 2 2 1
+d6d796ed warp3 2 2 1
+30ed0baf warp2 2 2 2
+c9d540ce warp3 2 2 2
+9ec33fc6 warp2 3 0 0
+4b0ed4a0 warp3 3 0 0
+9ec33fc6 warp2 3 0 1
+eafa80a0 warp3 3 0 1
+9ec33fc6 warp2 3 0 2
+5fd6afa8 warp3 3 0 2
+46aedc78 warp2 3 1 0
+c289f272 warp3 3 1 0
+46aedc78 warp2 3 1 1
+626f1553 warp3 3 1 1
+46aedc78 warp2 3 1 2
+c4e2d4cb warp3 3 1 2
+69f1bc8b warp2 3 2 0
+ade768f0 warp3 3 2 0
+69f1bc8b warp2 3 2 1
+6877dcc5 warp3 3 2 1
+69f1bc8b warp2 3 2 2
+4239f1d9 warp3 3 2 2
+dbddfe1d noise far 0
+70351ff4 noise3 far 0
+a94552ad noise far 1
+ddde76a1 noise3 far 1
+6534d987 noise far 2
+855bc062 noise3 far 2
+15de1366 noise far 3
+391c27dc noise3 far 3
+c959d615 noise far 4
+e7bd0976 noise3 far 4
+cfb0532f noise far 5
+f108251d noise3 far 5
+eeb70571 noise format 0
+29d1f41a noise format 1
+b50bb60f noise format 2
+e0d49419 noise format 3
+d37b042e noise format 4
+66f10e69 ramp smooth
+1d84ed4b ramp steps
+56e4c665 delaunay random
+6c85aa00 voronoi random
+490e0988 delaunay random (sorted)
+6c85aa00 voronoi random (sorted)
+4dd7a4bb delaunay grid
+a05b78da voronoi grid
+003f2b88 delaunay grid (sorted)
+a05b78da voronoi grid (sorted)
+5d71de85 delaunay duplicates
+52a9768c voronoi duplicates
+d05a2924 delaunay duplicates (sorted)
+88134673 voronoi duplicates (sorted)
+5311cd98 delaunay circle
+57fb2e6f voronoi circle
+0278c927 delaunay circle (sorted)
+57fb2e6f voronoi circle (sorted)
+00000000 delaunay line
+b268632e voronoi line
+00000000 delaunay line (sorted)
+b268632e voronoi line (sorted)
+6128fabc delaunay nearly a line
+d2b83770 voronoi nearly a line
+9ad1c956 delaunay nearly a line (sorted)
+d2b83770 voronoi nearly a line (sorted)
+fc5c18b3 delaunay thin
+8fbd8bc6 voronoi thin
+9d7e1dcb delaunay thin (sorted)
+8fbd8bc6 voronoi thin (sorted)
+d023ae0d delaunay big
+0bd96eb9 poisson 0
+075c4e81 relax
+58e70d17 poisson 1
+ae1b6435 poisson 2
+6ffb6aec poisson 3
+91f95daa triangles 0
+e5d7907a triangles 0r
+89e85701 triangles 1
+e96942f2 triangles 1r
+3202a9f8 triangles 2
+8d4279af triangles 2r
+fdc11692 triangles 3
+9c876295 triangles 3r
+5997a8fa triangles 4
+0ca59815 triangles 4r
+9ba55e45 triangles 5
+87f22f25 triangles 5r
+0e5b9328 triangles 6
+05a13573 triangles 6r
+0dfb61fb triangles 7
+d7e456aa triangles 7r
+1aa3cc92 triangles 8
+28e1e26f triangles 8r
+c8daafd8 triangles 9
+e23fd289 triangles 9r
+1091106c triangles 10
+3d3f0115 triangles 10r
+23b80b5a triangles 11
+317984c4 triangles 11r
+6036e4fd triangles 12
+ac3a61e3 triangles 12r
+e63e4945 triangles 13
+30ddfd94 triangles 13r
+d4ddff5e triangles 14
+229e4f08 triangles 14r
+665d5e2a triangles 15
+d5a4a2fd triangles 15r
+eb849887 triangles 16
+680e4278 triangles 16r
+42dfdae0 triangles 17
+07bf5181 triangles 17r
+6f67094c triangles 18
+6fc0f58b triangles 18r
+6f4a5b69 triangles 19
+7833f87f triangles 19r
+32eb91c1 triangles 20
+71633358 triangles 20r
+5b32f243 triangles 21
+1051bdf1 triangles 21r
+5ef53d3a triangles 22
+8c698bce triangles 22r
+c2ce2c3b triangles 23
+7e00ded6 triangles 23r
+32675220 triangles 24
+a73de0db triangles 24r
+ffb34a75 triangles 25
+39eabeac triangles 25r
+494fcae4 triangles 26
+73f64f8e triangles 26r
+87fd440c triangles 27
+9a50617a triangles 27r
+5c0b2fb9 triangles 28
+e5a5d5cc triangles 28r
+4139f926 triangles 29
+ecc317d2 triangles 29r
+4cc62df1 triangles 30
+4c9c42c7 triangles 30r
+21cebe9c triangles 31
+01673f73 triangles 31r
+93a57709 triangles 32
+450702e4 triangles 32r
+c5271485 triangles 33
+9fb027ed triangles 33r
+b8fa1de4 triangles 34
+3b435d04 triangles 34r
+36f561f1 triangles 35
+2515942f triangles 35r
+2c1270fa triangles 36
+37c87abe triangles 36r
+5ddcf770 triangles 37
+8835a789 triangles 37r
+79552e82 triangles 38
+a819e143 triangles 38r
+5f5282ee triangles 39
+5a114630 triangles 39r
+6e8979bc triangles 40
+deea21e4 triangles 40r
+9f7f0176 triangles 41
+1d00da6c triangles 41r
+c03f6f2c triangles 42
+dcee5bca triangles 42r
+4ed4c8a2 triangles 43
+b0178231 triangles 43r
+16bef18e triangles 44
+bd970da9 triangles 44r
+a6d61409 triangles 45
+67cecce1 triangles 45r
+6992c184 triangles 46
+8eac9f1a triangles 46r
+45198741 triangles 47
+148d551a triangles 47r
+ffac078a triangles 48
+7a0a2aa0 triangles 48r
+e2ba5fc7 triangles 49
+1f0c46ab triangles 49r
+60dbb2d8 triangles 50
+066db5e2 triangles 50r
+9895eea7 triangles 51
+05206069 triangles 51r
+fb27695b triangles 52
+1d440e5f triangles 52r
+a9367028 triangles 53
+978c7f8b triangles 53r
+789844ac triangles 54
+43336179 triangles 54r
+0acc1d88 triangles 55
+012e4e83 triangles 55r
+29bac676 triangles 56
+8311ff12 triangles 56r
+b5b62f52 triangles 57
+37db1eb4 triangles 57r
+2aa9179d triangles 58
+59e3e1ce triangles 58r
+3c413b76 triangles 59
+e4675496 triangles 59r
+9fa7f878 triangles 60
+d8739c47 triangles 60r
+85e6ad53 triangles 61
+74427d67 triangles 61r
+9e7de09f triangles 62
+e1f267de triangles 62r
+2f7672f1 triangles 63
+9f964cdc triangles 63r
+cd4c7c33 triangles 64
+468e8ab8 triangles 64r
+191ef163 triangles 65
+bc11cdf7 triangles 65r
+13159f55 triangles 66
+1f944418 triangles 66r
+4b7ca649 triangles 67
+c65e86ce triangles 67r
+8c35d82c triangles 68
+875657f5 triangles 68r
+d9d11cf0 triangles 69
+0e23ed1b triangles 69r
+c9ee3ad0 triangles 70
+f853ccb9 triangles 70r
+16bea50c triangles 71
+9d739c9c triangles 71r
+8f9be336 triangles 72
+6d8fe76a triangles 72r
+ee4bfd9b triangles 73
+ea81f3d6 triangles 73r
+85dc20d6 triangles 74
+7585ca59 triangles 74r
+a1d16452 triangles 75
+ca991c78 triangles 75r
+1b066e17 triangles 76
+6bed1801 triangles 76r
+cef68d2e triangles 77
+1b0554a8 triangles 77r
+ad235d65 triangles 78
+34f38ab8 triangles 78r
+c416a06e triangles 79
+629d395a triangles 79r
+db777552 triangles 80
+fc5760d6 triangles 80r
+4fd20b91 triangles 81
+c65cc0d2 triangles 81r
+e38512ee triangles 82
+d75d63bf triangles 82r
+43fc2b53 triangles 83
+89fd488c triangles 83r
+76449de7 triangles 84
+e623b892 triangles 84r
+a34a5746 triangles 85
+ef84d6f2 triangles 85r
+3ef87e4f triangles 86
+90a02a14 triangles 86r
+2f37363f triangles 87
+1b8444b1 triangles 87r
+bf2fbd0f triangles 88
+17e80e5f triangles 88r
+304c1331 triangles 89
+7b0a3633 triangles 89r
+b88fe237 triangles 90
+3ee0d43b triangles 90r
+9bd1324e triangles 91
+e2f2687a triangles 91r
+71e828aa triangles 92
+263086f0 triangles 92r
+8941dd5d triangles 93
+65a61741 triangles 93r
+4dd95755 triangles 94
+97b0c68e triangles 94r
+02101ec8 triangles 95
+1560902b triangles 95r
+27be48ad triangles 96
+cc217070 triangles 96r
+537102b6 triangles 97
+10ea298d triangles 97r
+6f2780b1 triangles 98
+35d4ef3d triangles 98r
+80fbbb5d triangles 99
+182b84c3 triangles 99r
+66b3e7cf triangles 100
+c350fc3d triangles 100r
+6ea998e0 triangles 101
+1745a9f1 triangles 101r
+5adce0da triangles 102
+f5cd3fd8 triangles 102r
+e0d9e2b9 triangles 103
+7032f89e triangles 103r
+b017ace7 triangles 104
+b8531cff triangles 104r
+cb306d26 triangles 105
+292a6386 triangles 105r
+53bb6689 triangles 106
+3ad7a267 triangles 106r
+3f673845 triangles 107
+49f8086e triangles 107r
+5bd35fdd triangles 108
+3341dff2 triangles 108r
+88b33401 triangles 109
+445629b5 triangles 109r
+dbbd0b35 triangles 110
+4d67a4e0 triangles 110r
+e1a6ae83 triangles 111
+eabeffb5 triangles 111r
+e8ef34bb triangles 112
+3c42ad0b triangles 112r
+b70f9cd3 triangles 113
+ef8d1775 triangles 113r
+0112be08 triangles 114
+abcfa196 triangles 114r
+98706bcb triangles 115
+96824279 triangles 115r
+ae85282e triangles 116
+4e8ed8eb triangles 116r
+ff3bd71b triangles 117
+ed605c16 triangles 117r
+81d7e352 triangles 118
+c50a1dd7 triangles 118r
+9996567a triangles 119
+bcd25d7e triangles 119r
+c97d15c8 triangles 120
+7edc6a0f triangles 120r
+c5c0fa41 triangles 121
+ca2895eb triangles 121r
+da97d887 triangles 122
+fc73c068 triangles 122r
+416b0686 triangles 123
+fb6892c7 triangles 123r
+640a1e3d triangles 124
+a0feccf4 triangles 124r
+3aa8fc71 triangles 125
+3b2b8647 triangles 125r
+deb40fd2 triangles 126
+1204f564 triangles 126r
+8bf1ce7e triangles 127
+7ce11cc1 triangles 127r
+db54f8f2 triangles 128
+22a0f062 triangles 128r
+b0319478 triangles 129
+7941197d triangles 129r
+03a66b39 triangles 130
+9fa9f32f triangles 130r
+f4cbe161 triangles 131
+15208806 triangles 131r
+a94ba287 triangles 132
+4ef50229 triangles 132r
+1f401050 triangles 133
+7f3c7a41 triangles 133r
+ab52bc41 triangles 134
+f99177e0 triangles 134r
+216494a5 triangles 135
+58ea7382 triangles 135r
+de374b0c triangles 136
+1ffb1897 triangles 136r
+0b702e34 triangles 137
+a3818f78 triangles 137r
+63404fb6 triangles 138
+81a96a72 triangles 138r
+741c6b72 triangles 139
+cc4a765f triangles 139r
+f25b094a triangles 140
+b82e883a triangles 140r
+6407c422 triangles 141
+7d191703 triangles 141r
+2a9e6c3d triangles 142
+7e246b1a triangles 142r
+51a3c5fb triangles 143
+5c57e437 triangles 143r
+9729e7b6 triangles 144
+c934f9af triangles 144r
+9335995f triangles 145
+68e9e2ee triangles 145r
+a79da58f triangles 146
+176ae824 triangles 146r
+14101d52 triangles 147
+a96c749c triangles 147r
+b7478ff2 triangles 148
+708e7dd1 triangles 148r
+42a5a8d5 triangles 149
+0b03a39b triangles 149r
+09633d13 triangles 150
+e26b0e7a triangles 150r
+a4afe3ab triangles 151
+214a8ecf triangles 151r
+bba836a5 triangles 152
+82745840 triangles 152r
+9e4bba08 triangles 153
+c94243b1 triangles 153r
+8949139e triangles 154
+f7a5cec5 triangles 154r
+e0562c8f triangles 155
+4b7b6984 triangles 155r
+3a90deed triangles 156
+8524f9df triangles 156r
+0be99287 triangles 157
+932886f7 triangles 157r
+19242128 triangles 158
+42fca463 triangles 158r
+217a874e triangles 159
+32b1a37e triangles 159r
+a6af123b triangles 160
+e1ff966e triangles 160r
+bde38845 triangles 161
+2c5d5a6e triangles 161r
+ecf4dd28 triangles 162
+273d229e triangles 162r
+450bfbc2 triangles 163
+dfe3a74d triangles 163r
+c6409bea triangles 164
+e3d6a54e triangles 164r
+76b05834 triangles 165
+29d19288 triangles 165r
+252f8a5f triangles 166
+6d58921e triangles 166r
+cae6fe9d triangles 167
+052d917e triangles 167r
+5539f1a6 triangles 168
+b9bc0163 triangles 168r
+b648624d triangles 169
+fd9d1abf triangles 169r
+6715e9ad triangles 170
+f4500b45 triangles 170r
+fc4b6bf7 triangles 171
+44f8814b triangles 171r
+6e388ab6 triangles 172
+9695fe80 triangles 172r
+dee51de6 triangles 173
+351b4d07 triangles 173r
+bf15ec11 triangles 174
+cf6cb6d9 triangles 174r
+574af341 triangles 175
+504b0999 triangles 175r
+f1625b80 triangles 176
+64a845e4 triangles 176r
+58929db1 triangles 177
+aff59406 triangles 177r
+cd6c9414 triangles 178
+964bf7ed triangles 178r
+4aab9b75 triangles 179
+42901a66 triangles 179r
+899f27be triangles 180
+90f077bb triangles 180r
+7aaa6dd5 triangles 181
+af805452 triangles 181r
+64064762 triangles 182
+a6f805da triangles 182r
+14c1cc22 triangles 183
+b4255442 triangles 183r
+867e32c0 triangles 184
+b68ad51e triangles 184r
+0b32799b triangles 185
+13d5317b triangles 185r
+869b0620 triangles 186
+628204c7 triangles 186r
+22a65c5c triangles 187
+bfdf67e6 triangles 187r
+77d45034 triangles 188
+1fdd83a3 triangles 188r
+9a8e1aaa triangles 189
+2bc34cde triangles 189r
+8c04d37a triangles 190
+d8dc1d87 triangles 190r
+e0bdae51 triangles 191
+d44862fa triangles 191r
+b1180f6f triangles 192
+c31f4773 triangles 192r
+5f95a1f2 triangles 193
+e1951c61 triangles 193r
+0bdcad5a triangles 194
+169d04c6 triangles 194r
+203c62ed triangles 195
+a128ace1 triangles 195r
+0cbbeddc triangles 196
+6e621bf0 triangles 196r
+2f5e37a9 triangles 197
+d6b5c234 triangles 197r
+11a29773 triangles 198
+1947d3d9 triangles 198r
+8865098f triangles 199
+a8480b8b triangles 199r
+e97639cb shapes
+0baf57fd wfc overlapping 0
+1e798ecd wfc overlapping 1
+e4e81ec9 wfc overlapping 2
+8f6ab1f6 wfc overlapping 3
+8fc7a1c0 wfc overlapping 4
+b5a28c3f wfc overlapping 5
+d57e1df5 wfc overlapping 6
+55f0b63e wfc overlapping 7
+6948ba76 wfc overlapping 8
+fa898f83 wfc overlapping 9
+ef987155 wfc overlapping 10
+a0faf10e wfc overlapping 11
+7b612a35 wfc tiled 0
+5cb8f2e8 wfc tiled 1
+c8bba9cc wfc tiled 2
+2a7e8b56 wfc tiled 3
+115ea0ce wfc tiled 4
+ce23cc8e wfc tiled 5
+59374f46 wfc tiled 6
+ce13d20b wfc tiled 7
+20c80496 wfc tiled 8
+1eaa3391 wfc tiled 9
+67f31e7a wfc tiled 10
+408dc042 wfc tiled 11
+7540b594 wfc tiled 12
+8f0b78ad wfc tiled 13
+29d70063 wfc tiled 14
+a352c1b4 wfc tiled 15
+6a472df6 wfc tiled 16
+adad6a62 wfc tiled 17
+71bbc47e wfc tiled 18
+252c97a3 wfc tiled 19
+21aa6e41 wfc tiled 20
+0c3d4cea wfc tiled 21
+0b569c97 wfc tiled 22
+7ab5ca4b wfc tiled 23
+1c74a33c wfc tiled 24
+52bd22b8 wfc tiled 25
+010e84c9 wfc tiled 26
+54c8ab22 wfc tiled 27
+363e6fc3 wfc tiled 28
+4f81c727 wfc tiled 29
+6ec2b3a1 wfc blend
+0d426d16 cave 0
+87d1d2d7 autotile 0 0
+b2838fa2 autotile 0 1
+c613ca31 autotile 0 2
+7de9567d maze 0
+89e156c3 dungeon 0
+ffff69a5 cave 1
+4601a602 autotile 1 0
+b2588b5e autotile 1 1
+26bdadaa autotile 1 2
+95de841f maze 1
+79e4d6c3 dungeon 1
+4cb7b579 cave 2
+2b25d2f2 autotile 2 0
+cce94aff autotile 2 1
+65b06617 autotile 2 2
+47fe1dc3 maze 2
+a0004331 dungeon 2
+3161e15f cave 3
+6dcff8b8 autotile 3 0
+4bcfc2b5 autotile 3 1
+bd8266a3 autotile 3 2
+b1ef8144 maze 3
+ab64bb4c dungeon 3
+6946a4a5 cave 4
+edd9d393 autotile 4 0
+0f7b06dd autotile 4 1
+f6180455 autotile 4 2
+5f6f159e maze 4
+bf5c547b dungeon 4
+b1f6d541 cave 5
+2602c567 autotile 5 0
+b48dc666 autotile 5 1
+05a316be autotile 5 2
+9b10fd99 maze 5
+38d76e9d dungeon 5
+3a0d8eab cave 6
+876d30e0 autotile 6 0
+f204a1d1 autotile 6 1
+4d00a61a autotile 6 2
+d8f1ab1f maze 6
+3f3bbe43 dungeon 6
+9babb31b cave 7
+b2d39fcd autotile 7 0
+7bd5a200 autotile 7 1
+f85a47b9 autotile 7 2
+b3a8fc18 maze 7
+97e2617b dungeon 7
+a05009ff cave 8
+da93af14 autotile 8 0
+252e0e64 autotile 8 1
+5326f06b autotile 8 2
+6468e2a7 maze 8
+373116d2 dungeon 8
+e3b11cb7 cave 9
+78976ae5 autotile 9 0
+60bb28f2 autotile 9 1
+da16e411 autotile 9 2
+04d536e3 maze 9
+32e3130f dungeon 9
+14f2ab1c cave 10
+af33c417 autotile 10 0
+db07305f autotile 10 1
+2c40c8aa autotile 10 2
+86447e44 maze 10
+d9d7faf2 dungeon 10
+781d7a11 cave 11
+4644b77b autotile 11 0
+d681b5c2 autotile 11 1
+23789449 autotile 11 2
+92917c8f maze 11
+b4458b59 dungeon 11
+880d7ec0 cave 12
+e627a353 autotile 12 0
+c7cf60f2 autotile 12 1
+06b51359 autotile 12 2
+13bc6a86 maze 12
+03155b5b dungeon 12
+276f9fb9 cave 13
+3575b352 autotile 13 0
+1be92301 autotile 13 1
+2683039f autotile 13 2
+5bbecbc2 maze 13
+e8e2cd38 dungeon 13
+9915d857 cave 14
+7a509757 autotile 14 0
+1c64aa08 autotile 14 1
+942a2481 autotile 14 2
+f6ed5b06 maze 14
+9e43f6db dungeon 14
+1b3ae54c cave 15
+d9382310 autotile 15 0
+4d97f4d3 autotile 15 1
+4e389902 autotile 15 2
+470ab677 maze 15
+f453b22d dungeon 15
+94227ea1 cave 16
+a0d6f8ae autotile 16 0
+66570220 autotile 16 1
+39b8e330 autotile 16 2
+b0f4341d maze 16
+b7b5a9d8 dungeon 16
+06ed8da4 cave 17
+1c75b83b autotile 17 0
+9f2a3eaa autotile 17 1
+e084f312 autotile 17 2
+e70f65b5 maze 17
+8ce40afb dungeon 17
+a333ff27 cave 18
+671f6613 autotile 18 0
+1efa0bea autotile 18 1
+16a8b148 autotile 18 2
+1adef1b5 maze 18
+be1531d7 dungeon 18
+f4843939 cave 19
+64d22d5e autotile 19 0
+535b0ae3 autotile 19 1
+cb05ef39 autotile 19 2
+d49e93a1 maze 19
+270bcee2 dungeon 19
