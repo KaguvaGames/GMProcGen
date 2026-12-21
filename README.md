@@ -139,6 +139,11 @@ The glue is generated with extgen from `spec.gmidl`; do not edit `code_gen/` or 
 
 The C++ core knows nothing about GameMaker and can be used by other projects: see [docs/CORE.md](docs/CORE.md).
 
+## Support
+
+GMProcGen is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licences
 
 GMProcGen: free to use, also in games you sell. Your game's credits must say "Uses GMProcGen by Kaguva Games". See [LICENSE](LICENSE).
