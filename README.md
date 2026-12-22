@@ -14,19 +14,23 @@ can travel as a number: in a share code, a daily challenge or a multiplayer mess
   outlines of a grid, triangles and ready vertex buffers (earcut).
 - **Maps**: caves, mazes, dungeons with rooms, corridors, doors and a start and an end; walking distances; autotiling.
 
-## Status (2026-12-11)
+## Status (2026-12-22)
 
 | Platform | Built | Autotest (201 checks, 62 of them checksums, and every demo page) |
 |---|---|---|
 | Windows x64 | `GMProcGen.dll`, 440 KB (VS 2022, runtime 2024.14.4.268) | **PASS** 201/201 |
 | macOS | `libGMProcGen.dylib`, x86_64 + arm64 | **PASS** 201/201 (arm64; the x86_64 half was not run) |
 | HTML5 | `GMProcGen.js`, 485 KB, 188 KB gzipped | **PASS** 201/201 (headless Edge) |
-| Android | `.so` for arm64-v8a, armeabi-v7a, x86_64, 16 KB pages; demo APK | **PASS** 201/201 (arm64, Android 15 emulator; armeabi-v7a and x86_64 not run, no real phone yet) |
-| iOS | `GMProcGen.xcframework`, device and simulator | the demo builds for the simulator, but GameMaker 2024.14's runner stops at launch on iOS 27 (it has no scene life cycle), so the autotest has not run; the C++ core passes there |
+| Android | `.so` for arm64-v8a, armeabi-v7a, x86_64, 16 KB pages; demo APK | **PASS** 201/201 (arm64, Android 15 emulator; armeabi-v7a and x86_64 not run) |
+| iOS | `GMProcGen.xcframework`, device and simulator | **PASS** 201/201 on a real iPhone 13; in the iOS 27 simulator GameMaker 2024.14's runner stops at launch (no scene life cycle), so only the C++ core runs there |
+| Real iPhone 13 (iOS 27) | demo app | **PASS** 201/201 |
+| Real Pixel 9 (Android 17) | demo APK, arm64 | **PASS** 201/201, all 62 checksums equal, every page at 60 fps |
 | Linux x64 | `libGMProcGen.so`, 655 KB (clang, built on Ubuntu 22.04, needs glibc 2.34) | **PASS** 201/201 (Ubuntu 24.04 in a virtual machine) |
 
 The C++ core also has its own test (`tests/pg_test.cpp`, 46,601 checks, 749 stored checksums), run without GameMaker
 on: Windows x64 (MSVC), macOS arm64 (clang), WebAssembly (node), iOS 27 simulator (arm64), Linux x64 (clang). All checksums are equal.
+
+Never tried: the x86_64 half of the macOS library, the Android armeabi-v7a and x86_64 libraries, the demo in the iOS simulator.
 
 ## Quick start
 
