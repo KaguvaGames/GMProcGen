@@ -49,6 +49,7 @@
     {"id":{"name":"rm_pg_dungeon","path":"rooms/rm_pg_dungeon/rm_pg_dungeon.yy",},},
     {"id":{"name":"rm_pg_tests","path":"rooms/rm_pg_tests/rm_pg_tests.yy",},},
     {"id":{"name":"scr_pg_ui","path":"scripts/scr_pg_ui/scr_pg_ui.yy",},},
+    {"id":{"name":"scr_pg_bench","path":"scripts/scr_pg_bench/scr_pg_bench.yy",},},
     {"id":{"name":"scr_pg_checks","path":"scripts/scr_pg_checks/scr_pg_checks.yy",},},
     {"id":{"name":"scr_pg_expected","path":"scripts/scr_pg_expected/scr_pg_expected.yy",},},
   ],

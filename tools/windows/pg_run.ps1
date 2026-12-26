@@ -1,6 +1,6 @@
 # Builds the GMProcGen demo with Igor and runs its autotest (GMPROCGEN_AUTOTEST=1). Must run in the desktop session
 # (see pg_task.ps1). Usage: pg_run.ps1 -Root <repo folder> -Work <scratch folder>
-param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = 'C:\gmx\procgen\work')
+param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = 'C:\gmx\procgen\work', [switch]$Bench)
 $ErrorActionPreference = 'Continue'
 $proj = "$Root\source\GMProcGen_gml\GMProcGen.yyp"
 $out = "$Work\out"
@@ -33,6 +33,7 @@ $save = Join-Path $env:LOCALAPPDATA 'GMProcGen'
 Get-ChildItem $save -Filter "gmprocgen_autotest_*" -ErrorAction SilentlyContinue | Remove-Item -Force
 Remove-Item (Join-Path $save "gmprocgen_demo_save.txt") -ErrorAction SilentlyContinue
 $env:GMPROCGEN_AUTOTEST = '1'
+if ($Bench) { $env:GMPROCGEN_BENCH = '1' }   # the speed table (scr_pg_bench) instead of the autotest
 $env:GMPROCGEN_TRACE = "1"
 Remove-Item (Join-Path $save "gmprocgen_trace.txt") -ErrorAction SilentlyContinue
 $p = Start-Process -FilePath $runner -ArgumentList "-game `"$bin\data.win`" -debugoutput `"$out\runner.log`"" -WorkingDirectory $bin -PassThru

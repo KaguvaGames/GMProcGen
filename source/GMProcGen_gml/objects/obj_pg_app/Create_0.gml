@@ -29,6 +29,11 @@ global.pg_autotest_log = function(_line)
     file_text_writeln(_f);
     file_text_close(_f);
 };
+// Speed table (scr_pg_bench): GMPROCGEN_BENCH=1 or the argument -bench; it logs like the autotest and quits
+bench = environment_get_variable("GMPROCGEN_BENCH") != "";
+for (var _i = 0; _i < parameter_count(); _i++) if (parameter_string(_i) == "-bench") bench = true;
+bench_timer = 0;
+if (bench) autotest = true;
 global.pg_autotest = autotest;
 if (autotest)
 {

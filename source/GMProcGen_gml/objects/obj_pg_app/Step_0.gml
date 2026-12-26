@@ -7,6 +7,11 @@ if (keyboard_check_pressed(vk_escape))
     else if (os_browser == browser_not_a_browser) game_end();
 }
 
+if (bench)
+{
+    if (++bench_timer == 5) { pg_bench_run(); bench = false; autotest = false; if (os_browser == browser_not_a_browser) game_end(); }
+    exit;
+}
 if (!autotest) exit;
 autotest_timer++;
 switch (autotest_state)

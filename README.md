@@ -32,6 +32,28 @@ on: Windows x64 (MSVC), macOS arm64 (clang), WebAssembly (node), iOS 27 simulato
 
 Never tried: the x86_64 half of the macOS library, the Android armeabi-v7a and x86_64 libraries, the demo in the iOS simulator.
 
+## Speed
+
+Measured on the Windows PC (VM build, runtime 2024.14.4.268), median of 9 runs after 2 warm-up runs; lower is faster.
+"Plain GML" is the same job written carefully in GML, with the same rules and sizes (Perlin noise with a permutation
+table, Bridson's Poisson-disk method with a grid, the cave's cellular automaton). The cases without a fair GML version
+show only GMProcGen's time.
+
+| Case | GMProcGen | Plain GML |
+|---|---|---|
+| Noise map 256 x 256, Perlin, 5 octaves | 10.2 ms | 1329 ms |
+| Noise map 256 x 256, OpenSimplex2, 5 octaves | 12.1 ms | - |
+| Scattered points 1024 x 1024, 16 px apart (~2,600) | 12.6 ms | 648 ms |
+| Cave 128 x 128, 5 smoothing passes | 2.4 ms | 161 ms |
+| Cave 128 x 128, connected | 3.0 ms | - |
+| Dungeon 101 x 61, 16 rooms | 3.5 ms | - |
+| Wave function collapse 64 x 64 | 64.4 ms | - |
+
+- The connected cave also fills in small caves and digs tunnels between the rest; the GML row does only the smoothing.
+- The wave function collapse time is the whole job: reading the example, building its 121 patterns and filling the map.
+- Repeat it: run the demo with `GMPROCGEN_BENCH=1` or `-bench` (or `tools/windows/pg_task.ps1 -Bench`); the times go
+  to `gmprocgen_autotest_log.txt` as `BENCH` lines. The code is in `scripts/scr_pg_bench`.
+
 ## Quick start
 
 ```gml
