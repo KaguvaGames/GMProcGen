@@ -14,6 +14,20 @@ can travel as a number: in a share code, a daily challenge or a multiplayer mess
   outlines of a grid, triangles and ready vertex buffers (earcut).
 - **Maps**: caves, mazes, dungeons with rooms, corridors, doors and a start and an end; walking distances; autotiling.
 
+## When to use it
+
+**A good choice for:**
+
+- Levels from a seed: the same number gives the same cave, dungeon or island on every platform we tested.
+- Large noise maps: 256 x 256 cells took 10 ms on our Windows PC, against 1.3 seconds in plain GML.
+- New maps that look like an example picture or follow your rules for which tiles may touch.
+
+**Better with something else:**
+
+- A few random enemies, items or rooms: GameMaker's random, irandom and choose are enough.
+- Only cutting and joining shapes: GMClipper2 does more there, and has ready functions for craters and fog of war.
+- Small levels that should feel designed: ones made by hand in the room editor need no extension and are easier to control.
+
 ## Status (2026-12-22)
 
 | Platform | Built | Autotest (201 checks, 62 of them checksums, and every demo page) |
