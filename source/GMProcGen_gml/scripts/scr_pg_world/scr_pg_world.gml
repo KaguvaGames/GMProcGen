@@ -284,14 +284,16 @@ function PgIsland(_seed) constructor
         gpu_set_texrepeat_ext(_s, false);
         shader_set_uniform_f(shader_get_uniform(shd_pg_world, "u_sun"), sun[0], sun[1], sun[2]);
         shader_set_uniform_f(shader_get_uniform(shd_pg_world, "u_eye"), _eye[0], _eye[1], _eye[2]);
-        var _u = shader_get_uniform(shd_pg_world, "u_now");
+        var _u = shader_get_uniform(shd_pg_world, "u_now"), _u2 = shader_get_uniform(shd_pg_world, "u_state");
         for (var _i = 0; _i < 3; _i++)
         {
             if (_jobs[_i][0] == -1 || (_i == 1 && grown >= 1)) continue;
             shader_set_uniform_f(_u, grown, _jobs[_i][1], time);
+            shader_set_uniform_f(_u2, grown, _jobs[_i][1], time);
             vertex_submit(_jobs[_i][0], pr_trianglelist, -1);
         }
         shader_set_uniform_f(_u, grown, 3, time);
+        shader_set_uniform_f(_u2, grown, 3, time);
         vertex_submit(sea, pr_trianglelist, -1);
         shader_reset();
         matrix_set(matrix_view, _view);

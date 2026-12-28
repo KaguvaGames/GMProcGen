@@ -96,20 +96,20 @@ function pg_ui_rows(_x, _y, _rows, _label_w = 190, _value_w = 900)
 }
 
 /// Title and help line, common to every demo page
-function pg_draw_header(_title, _help)
+function pg_draw_header(_title, _help, _accent = PG_COL_ACCENT, _dim = PG_COL_DIM)
 {
-    pg_ui_text(24, 14, _title, PG_COL_ACCENT);
-    pg_ui_text(24, 38, _help, PG_COL_DIM);
+    pg_ui_text(24, 14, _title, _accent);
+    pg_ui_text(24, 38, _help, _dim);
     if (os_type == os_ios || os_type == os_android)   // no ESC key there: a button
     {
         var _bx = display_get_gui_width() - 190;
         draw_set_alpha(0.25);
         draw_roundrect(_bx, 4, _bx + 182, 50, false);
         draw_set_alpha(1);
-        pg_ui_text(_bx + 91, 14, "Back to menu", PG_COL_DIM, fa_center);
+        pg_ui_text(_bx + 91, 14, "Back to menu", _dim, fa_center);
         if (mouse_check_button_pressed(mb_left) && point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _bx, 0, _bx + 190, 54)) room_goto(rm_pg_menu);
     }
-    else pg_ui_text(display_get_gui_width() - 24, 14, "ESC: back to the menu", PG_COL_DIM, fa_right);
+    else pg_ui_text(display_get_gui_width() - 24, 14, "ESC: back to the menu", _dim, fa_right);
 }
 
 /// Sets the footer message (red when `_bad`)

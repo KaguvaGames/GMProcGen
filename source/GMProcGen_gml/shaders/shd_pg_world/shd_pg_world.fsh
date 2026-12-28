@@ -2,11 +2,11 @@ precision highp float;
 varying vec3 v_world;
 varying vec3 v_normal;
 varying vec3 v_colour;
-uniform vec3 u_now;
+uniform vec3 u_state; // the same as u_now of the vertex shader: on Direct3D one name in both only reaches the vertex shader
 uniform vec3 u_sun;
 uniform vec3 u_eye;
 uniform sampler2D u_maps; // heights of the old world (red) and the new one (green)
-float grown(vec2 p) { float t = clamp(u_now.x * 1.7 - length(p) / 141.0 * 0.7, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+float grown(vec2 p) { float t = clamp(u_state.x * 1.7 - length(p) / 141.0 * 0.7, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 float ground(vec2 p)
 {
     vec2 h = texture2D(u_maps, (p / 200.0 + 0.5) * (255.0 / 256.0) + 0.5 / 256.0).rg;
@@ -28,12 +28,12 @@ void main()
 {
     vec3 n = normalize(v_normal), base = pow(v_colour, vec3(2.2)), p = v_world, sunlight = vec3(1.0, 0.90, 0.74) * 2.1, sky = vec3(0.42, 0.56, 0.74);
     float a = 1.0;
-    if (u_now.y > 2.5) // water
+    if (u_state.y > 2.5) // water
     {
         vec3 to = normalize(u_eye - p);
         if (n.z > 0.5)
         {
-            float t = u_now.z;
+            float t = u_state.z;
             float deep = -ground(p.xy); // on its own: with t in one line, the HLSL that GameMaker writes loses t
             if (deep < -0.3) discard;
             vec2 w = vec2(sin(p.x * 0.55 + t * 1.3) + sin(p.y * 0.9 - t * 1.7 + p.x * 0.3), cos(p.y * 0.6 - t * 1.1) + sin(p.x * 0.8 + p.y * 0.5 + t * 1.5)) * 0.045;
@@ -56,9 +56,9 @@ void main()
         gl_FragColor = vec4(pow(base, vec3(1.0 / 2.2)), a);
         return;
     }
-    float side = step(n.z, 0.01) * (1.0 - step(0.5, u_now.y));
+    float side = step(n.z, 0.01) * (1.0 - step(0.5, u_state.y));
     if (side > 0.5) base *= 0.75 + 0.35 * step(0.5, fract(p.z * 0.22 + 0.06 * sin(p.x * 0.2 + p.y * 0.2)));
-    float s = side > 0.5 ? 1.0 : lit(p + vec3(0.0, 0.0, 0.25), u_now.y > 0.5 ? 1.6 : 0.5);
+    float s = side > 0.5 ? 1.0 : lit(p + vec3(0.0, 0.0, 0.25), u_state.y > 0.5 ? 1.6 : 0.5);
     vec3 c = base * (sunlight * max(dot(n, u_sun), 0.0) * s + sky * (0.50 + 0.30 * n.z) + vec3(0.10, 0.08, 0.05));
     c = c / (1.0 + c * 0.18);
     gl_FragColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
