@@ -1,5 +1,7 @@
 # GMProcGen
 
+![Four islands, each from one number](docs/worlds.jpg)
+
 Fast procedural generation for GameMaker, in native code. One `procgen_*` API on Windows, macOS, Linux, Android, iOS
 and HTML5 (the same C++, compiled to WebAssembly). **The same seed gives the same bytes on every platform**, so a level
 can travel as a number: in a share code, a daily challenge or a multiplayer message.
@@ -162,6 +164,10 @@ Every function, argument and option is described in
 
 Open `source/GMProcGen_gml/GMProcGen.yyp` and run it: noise, wave function collapse, tiles, points, shapes, caves and
 dungeons, and the self-test.
+
+The **worlds** page (the picture at the top) makes a whole island from one number: scattered points become its triangles, noise its
+land and mountains, and trees and houses find their places. The next number is the next island. Its lighting is the demo's own shader. Start the demo with
+`GMPROCGEN_SHOW=1` to save the page as pictures.
 
 ## Building
 
