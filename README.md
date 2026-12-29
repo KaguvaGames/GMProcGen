@@ -187,12 +187,12 @@ The C++ core knows nothing about GameMaker and can be used by other projects: se
 
 ## Support
 
-GMProcGen is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMProcGen is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licences
 
-GMProcGen: free to use, also in games you sell. Your game's credits must say "Uses GMProcGen by Kaguva Games". See [LICENSE](LICENSE).
+GMProcGen: free to use, also in games you sell. Your game's credits must say "Uses GMProcGen by Kaguva". See [LICENSE](LICENSE).
 It contains FastNoiseLite (MIT), Clipper2 (Boost 1.0), earcut.hpp (ISC) and maths polynomials from
 fdlibm; their texts are in [docs/licenses](docs/licenses). FastNoiseLite's, earcut's and fdlibm's notices must go with
 your game's credits or licence file.
