@@ -26,6 +26,14 @@
   },
   "name":"GMProcGen",
   "resources":[
+    {"id":{"name":"rm_pg_scenes","path":"rooms/rm_pg_scenes/rm_pg_scenes.yy",},},
+    {"id":{"name":"obj_pg_scenes","path":"objects/obj_pg_scenes/obj_pg_scenes.yy",},},
+    {"id":{"name":"shd_pg_stage","path":"shaders/shd_pg_stage/shd_pg_stage.yy",},},
+    {"id":{"name":"shd_pg_shade","path":"shaders/shd_pg_shade/shd_pg_shade.yy",},},
+    {"id":{"name":"shd_pg_finish","path":"shaders/shd_pg_finish/shd_pg_finish.yy",},},
+    {"id":{"name":"shd_pg_lens","path":"shaders/shd_pg_lens/shd_pg_lens.yy",},},
+    {"id":{"name":"scr_pg_stage","path":"scripts/scr_pg_stage/scr_pg_stage.yy",},},
+    {"id":{"name":"scr_pg_scenes","path":"scripts/scr_pg_scenes/scr_pg_scenes.yy",},},
     {"id":{"name":"rm_pg_world","path":"rooms/rm_pg_world/rm_pg_world.yy",},},
     {"id":{"name":"obj_pg_world","path":"objects/obj_pg_world/obj_pg_world.yy",},},
     {"id":{"name":"shd_pg_world","path":"shaders/shd_pg_world/shd_pg_world.yy",},},
@@ -70,6 +78,7 @@
     {"roomId":{"name":"rm_pg_dungeon","path":"rooms/rm_pg_dungeon/rm_pg_dungeon.yy",},},
     {"roomId":{"name":"rm_pg_tests","path":"rooms/rm_pg_tests/rm_pg_tests.yy",},},
     {"roomId":{"name":"rm_pg_world","path":"rooms/rm_pg_world/rm_pg_world.yy",},},
+    {"roomId":{"name":"rm_pg_scenes","path":"rooms/rm_pg_scenes/rm_pg_scenes.yy",},},
   ],
   "templateType":"game",
   "TextureGroups":[

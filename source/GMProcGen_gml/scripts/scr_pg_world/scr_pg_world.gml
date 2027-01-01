@@ -57,7 +57,7 @@ function PgWorld(_seed, _points, _count, _triangles, _triangle_count) constructo
     {
         var _p = buffer_peek(_triangles, _i * 12, buffer_u32), _q = buffer_peek(_triangles, _i * 12 + 4, buffer_u32), _r = buffer_peek(_triangles, _i * 12 + 8, buffer_u32);
         var _h = (heights[_p] + heights[_q] + heights[_r]) / 3, _steep = max(heights[_p], heights[_q], heights[_r]) - min(heights[_p], heights[_q], heights[_r]);
-        var _x = buffer_peek(_points, _p * 8, buffer_f32), _y = buffer_peek(_points, _p * 8 + 4, buffer_f32), _odd = procgen_hash(_seed, _i, 0, 0), _k = frac(abs(_odd) * 0.000123);
+        var _x = buffer_peek(_points, _p * 8, buffer_f32), _y = buffer_peek(_points, _p * 8 + 4, buffer_f32), _odd = procgen_hash(_seed, _i, 0, 0), _k = _odd;
         var _colour;
         if (_h < 1.5) _colour = _h < -0.5 ? merge_colour(#d9c78c, #4f8a8f, clamp(-_h / 9, 0, 1)) : #efdca2;
         else if (_h > _snow[climate] + _k * 3 && _steep < 6.5) _colour = #f6f8fb;
@@ -75,7 +75,7 @@ function PgWorld(_seed, _points, _count, _triangles, _triangle_count) constructo
     {
         var _x = buffer_peek(_spots, _i * 8, buffer_f32), _y = buffer_peek(_spots, _i * 8 + 4, buffer_f32), _h = at(_x, _y);
         if (_h < 1.9 || _h > 21) continue;
-        var _slope = abs(at(_x + 1.2, _y) - at(_x - 1.2, _y)) + abs(at(_x, _y + 1.2) - at(_x, _y - 1.2)), _k = frac(abs(procgen_hash(_seed, _i, 1, 0)) * 0.000123);
+        var _slope = abs(at(_x + 1.2, _y) - at(_x - 1.2, _y)) + abs(at(_x, _y + 1.2) - at(_x, _y - 1.2)), _k = procgen_hash(_seed, _i, 1, 0);
         if (_slope > 2.6) continue;
         if (_h < 6 && _slope < 0.75)
         {

@@ -12,7 +12,7 @@ if (!global.pg_ok) pg_say("GMProcGen is not available on this platform", true);
 // lines to the debug output / browser console) and quits.
 autotest = PG_AUTOTEST_BUILD || environment_get_variable("GMPROCGEN_AUTOTEST") != "";
 for (var _i = 0; _i < parameter_count(); _i++) if (parameter_string(_i) == "-autotest") autotest = true;
-autotest_rooms = [rm_pg_world, rm_pg_noise, rm_pg_wfc, rm_pg_tiles, rm_pg_points, rm_pg_shapes, rm_pg_dungeon, rm_pg_tests];
+autotest_rooms = [rm_pg_scenes, rm_pg_world, rm_pg_noise, rm_pg_wfc, rm_pg_tiles, rm_pg_points, rm_pg_shapes, rm_pg_dungeon, rm_pg_tests];
 autotest_state = 0;          // 0 self-test, 1 pages, 2 end
 autotest_index = -1;
 autotest_timer = 0;
@@ -44,3 +44,4 @@ if (autotest)
     if (!global.pg_ok) { autotest_failed++; autotest_state = 2; }
 }
 if (os_browser == browser_not_a_browser && environment_get_variable("GMPROCGEN_SHOW") != "" && global.pg_ok) room_goto(rm_pg_world); // the film of the worlds
+if (os_browser == browser_not_a_browser && environment_get_variable("GMPROCGEN_FILM") != "" && global.pg_ok) room_goto(rm_pg_scenes); // pictures of a showcase scene

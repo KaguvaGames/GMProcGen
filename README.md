@@ -165,6 +165,10 @@ Every function, argument and option is described in
 Open `source/GMProcGen_gml/GMProcGen.yyp` and run it: noise, wave function collapse, tiles, points, shapes, caves and
 dungeons, and the self-test.
 
+The **showcase** page has nine small worlds, each made by one part of the extension while you watch: a town of tiles, a garden learned from
+one picture, endless land, stones that fit, ground that breaks, a dungeon, a cave, a crowd in a maze, and islands from one number. Left and right (or the buttons)
+change the scene, SPACE takes another number, L switches to a lighter picture for slow graphics cards. `GMPROCGEN_FILM="0;0;600;1"` saves scene 0 from second 0 as 600 pictures, 1/60 of a second apart, in the folder `procgen_show` of the save folder.
+
 The **worlds** page (the picture at the top) makes a whole island from one number: scattered points become its triangles, noise its
 land and mountains, and trees and houses find their places. The next number is the next island. Its lighting is the demo's own shader. Start the demo with
 `GMPROCGEN_SHOW=1` to save the page as pictures.
