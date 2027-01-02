@@ -40,6 +40,7 @@
     {"id":{"name":"scr_pg_world","path":"scripts/scr_pg_world/scr_pg_world.yy",},},
     {"id":{"name":"ExtensionCore","path":"extensions/ExtensionCore/ExtensionCore.yy",},},
     {"id":{"name":"GMProcGen","path":"extensions/GMProcGen/GMProcGen.yy",},},
+    {"id":{"name":"GMProcGenDemoWeb","path":"extensions/GMProcGenDemoWeb/GMProcGenDemoWeb.yy",},},
     {"id":{"name":"ExtensionCore_api","path":"scripts/ExtensionCore_api/ExtensionCore_api.yy",},},
     {"id":{"name":"ExtensionCore_exports","path":"scripts/ExtensionCore_exports/ExtensionCore_exports.yy",},},
     {"id":{"name":"GMProcGen_API","path":"scripts/GMProcGen_API/GMProcGen_API.yy",},},

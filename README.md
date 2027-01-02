@@ -30,23 +30,23 @@ can travel as a number: in a share code, a daily challenge or a multiplayer mess
 - Only cutting and joining shapes: GMClipper2 does more there, and has ready functions for craters and fog of war.
 - Small levels that should feel designed: ones made by hand in the room editor need no extension and are easier to control.
 
-## Status (2026-12-22)
+## Status (2027-01-01)
 
 | Platform | Built | Autotest (201 checks, 62 of them checksums, and every demo page) |
 |---|---|---|
-| Windows x64 | `GMProcGen.dll`, 440 KB (VS 2022, runtime 2024.14.4.268) | **PASS** 201/201 |
-| macOS | `libGMProcGen.dylib`, x86_64 + arm64 | **PASS** 201/201 (arm64; the x86_64 half was not run) |
-| HTML5 | `GMProcGen.js`, 485 KB, 188 KB gzipped | **PASS** 201/201 (headless Edge) |
-| Android | `.so` for arm64-v8a, armeabi-v7a, x86_64, 16 KB pages; demo APK | **PASS** 201/201 (arm64, Android 15 emulator; armeabi-v7a and x86_64 not run) |
-| iOS | `GMProcGen.xcframework`, device and simulator | **PASS** 201/201 on a real iPhone 13; in the iOS 27 simulator GameMaker 2024.14's runner stops at launch (no scene life cycle), so only the C++ core runs there |
+| Windows x64 | `GMProcGen.dll`, 440 KB (VS 2022, runtime 2024.14.4.268) | **PASS** 201/201 (2027-01-01) |
+| macOS | `libGMProcGen.dylib`, x86_64 + arm64 | **PASS** 201/201 (2027-01-01; arm64; the x86_64 half was not run) |
+| HTML5 | `GMProcGen.js`, 485 KB, 188 KB gzipped | **PASS** 201/201 (2027-01-01; headless Edge) |
+| Android | `.so` for arm64-v8a, armeabi-v7a, x86_64, 16 KB pages; demo APK | **PASS** 201/201 (2027-01-01; arm64, Android 15 emulator; armeabi-v7a and x86_64 not run) |
+| iOS | `GMProcGen.xcframework`, device and simulator | **PASS** 201/201 on a real iPhone 13, and in the iOS 27 simulator (2027-01-01) with the app marked as built with the iOS 18 SDK: without that, GameMaker 2024.14's runner stops at launch there (no scene life cycle) |
 | Real iPhone 13 (iOS 27) | demo app | **PASS** 201/201 |
 | Real Pixel 9 (Android 17) | demo APK, arm64 | **PASS** 201/201, all 62 checksums equal, every page at 60 fps |
-| Linux x64 | `libGMProcGen.so`, 655 KB (clang, built on Ubuntu 22.04, needs glibc 2.34) | **PASS** 201/201 (Ubuntu 24.04 in a virtual machine) |
+| Linux x64 | `libGMProcGen.so`, 655 KB (clang, built on Ubuntu 22.04, needs glibc 2.34) | **PASS** 201/201 (2027-01-01; Ubuntu 24.04 in a virtual machine) |
 
 The C++ core also has its own test (`tests/pg_test.cpp`, 46,601 checks, 749 stored checksums), run without GameMaker
 on: Windows x64 (MSVC), macOS arm64 (clang), WebAssembly (node), iOS 27 simulator (arm64), Linux x64 (clang). All checksums are equal.
 
-Never tried: the x86_64 half of the macOS library, the Android armeabi-v7a and x86_64 libraries, the demo in the iOS simulator.
+Never tried: the x86_64 half of the macOS library, the Android armeabi-v7a and x86_64 libraries.
 
 ## Speed
 
@@ -168,6 +168,9 @@ dungeons, and the self-test.
 The **showcase** page has nine small worlds, each made by one part of the extension while you watch: a town of tiles, a garden learned from
 one picture, endless land, stones that fit, ground that breaks, a dungeon, a cave, a crowd in a maze, and islands from one number. Left and right (or the buttons)
 change the scene, SPACE takes another number, L switches to a lighter picture for slow graphics cards. `GMPROCGEN_FILM="0;0;600;1"` saves scene 0 from second 0 as 600 pictures, 1/60 of a second apart, in the folder `procgen_show` of the save folder.
+It needs a graphics card that can draw into floating point pictures. It shows on Windows, macOS, Linux and in Edge (slow on weak graphics
+cards: 5 to 18 pictures a second on an Intel HD Graphics 630), but not on the Android emulator; on real phones it was not checked. The small
+extension `GMProcGenDemoWeb` in this project is only for this page in browsers: games don't need it, so leave it out when you copy GMProcGen.
 
 The **worlds** page (the picture at the top) makes a whole island from one number: scattered points become its triangles, noise its
 land and mountains, and trees and houses find their places. The next number is the next island. Its lighting is the demo's own shader. Start the demo with

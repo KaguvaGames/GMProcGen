@@ -287,7 +287,7 @@ function PgStage() constructor
     __first = -1;
     __second = -1;
     __small = -1;
-    good = surface_format_is_supported(surface_rgba16float) && surface_format_is_supported(surface_rgba32float) && surface_format_is_supported(surface_r32float);
+    good = surface_format_is_supported(surface_rgba16float) && surface_format_is_supported(surface_rgba32float) && (os_browser != browser_not_a_browser || surface_format_is_supported(surface_r32float)); // browsers: see the extension GMProcGenDemoWeb
 
     static __make = function(_s, _w, _h, _format, _depth = false)
     {
@@ -328,7 +328,7 @@ function PgStage() constructor
         gpu_set_texfilter(false);
 
         // the sun's view
-        __shade = __make(__shade, shade_size, shade_size, surface_r32float, true);
+        __shade = __make(__shade, shade_size, shade_size, os_browser != browser_not_a_browser ? surface_rgba32float : surface_r32float, true);
         surface_set_target(__shade);
         draw_clear_alpha(c_white, 1);
         shader_set(shd_pg_shade);

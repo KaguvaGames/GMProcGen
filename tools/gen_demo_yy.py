@@ -125,6 +125,7 @@ for s in scripts:
 }''' % (s, s))
 
 res = [("ExtensionCore", "extensions/ExtensionCore/ExtensionCore.yy"), ("GMProcGen", "extensions/GMProcGen/GMProcGen.yy"),
+       ("GMProcGenDemoWeb", "extensions/GMProcGenDemoWeb/GMProcGenDemoWeb.yy"),  # only for the demo in browsers
        ("ExtensionCore_api", "scripts/ExtensionCore_api/ExtensionCore_api.yy"), ("ExtensionCore_exports", "scripts/ExtensionCore_exports/ExtensionCore_exports.yy"),
        ("GMProcGen_API", "scripts/GMProcGen_API/GMProcGen_API.yy"), ("GMProcGen_tools", "scripts/GMProcGen_tools/GMProcGen_tools.yy")]
 res += [(o, "objects/%s/%s.yy" % (o, o)) for o in objs]
